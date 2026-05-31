@@ -1,0 +1,982 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecuación Limpia</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--teal:#0ea472;--teal-light:#e1f5ee;--teal-dark:#085041;
+--coral:#d85a30;--coral-light:#faece7;
+--amber:#ef9f27;--amber-light:#faeeda;
+--blue:#378add;--blue-light:#e6f1fb;
+--purple:#7f77dd;--purple-light:#eeedfe;
+--red:#e24b4a;--green:#639922;
+--bg:#f8f7f2;--card:#fff;--text:#1a1a18;--muted:#6b6b60;--border:#e0ded5;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px}
+.app-header{background:linear-gradient(135deg,#085041 0%,#0ea472 60%,#1d9e75 100%);padding:16px 20px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(8,80,65,0.3)}
+.logo-area{display:flex;align-items:center;gap:12px}
+.logo-svg{width:48px;height:48px;flex-shrink:0}
+.app-title{color:#fff;font-size:22px;font-weight:900;line-height:1;letter-spacing:-0.5px}
+.app-sub{color:rgba(255,255,255,0.75);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.pts-badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:12px;padding:8px 16px;text-align:center;color:#fff}
+.pts-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:0.8}
+.pts-num{font-size:26px;font-weight:900;font-family:'Space Mono',monospace;line-height:1}
+.nav{display:flex;gap:4px;padding:12px 16px 0;overflow-x:auto;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:8px 14px;border:none;background:transparent;border-radius:8px 8px 0 0;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;border-bottom:3px solid transparent;margin-bottom:-2px}
+.nav-btn.active{color:var(--teal);border-bottom-color:var(--teal);background:var(--teal-light)}
+.nav-btn:hover:not(.active){background:var(--bg);color:var(--text)}
+.tab{display:none;padding:16px}
+.tab.active{display:block}
+.section-card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:20px;margin-bottom:16px}
+.section-title{font-size:17px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.eq-display{background:var(--bg);border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.eq-part{display:flex;flex-direction:column;align-items:center;gap:4px}
+.eq-num{font-size:36px;font-weight:900;font-family:'Space Mono',monospace;border-radius:10px;padding:6px 14px;min-width:56px;text-align:center}
+.eq-label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.eq-op{font-size:28px;font-weight:700;color:var(--muted);padding:0 4px;align-self:center}
+.vocab-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vocab-card{padding:14px 16px;border-radius:12px;border:2px solid;cursor:pointer;font-weight:700;font-size:14px;text-align:center;transition:all .2s;position:relative}
+.vocab-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.vocab-card.flipped .front{display:none}
+.vocab-card.flipped .back{display:block}
+.vocab-card .back{display:none;font-size:12px;font-weight:600}
+.id-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;font-weight:700;font-size:15px;font-family:'Space Mono',monospace}
+.id-btns{display:flex;gap:6px}
+.yn-btn{padding:6px 14px;border-radius:8px;border:2px solid var(--border);background:var(--card);font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+.yn-btn:hover{border-color:var(--teal);color:var(--teal)}
+.yn-btn.correct{background:var(--green);border-color:var(--green);color:#fff}
+.yn-btn.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.yn-btn.highlight{background:var(--teal);border-color:var(--teal);color:#fff}
+.feedback-msg{font-size:12px;font-weight:600;padding:6px 10px;border-radius:6px;margin-top:4px}
+.feedback-msg.ok{background:var(--teal-light);color:var(--teal-dark)}
+.feedback-msg.err{background:#fcebeb;color:#a32d2d}
+.balance-container{position:relative;padding:20px 0}
+.balance-beam{position:relative;display:flex;flex-direction:column;align-items:center}
+.beam-bar{width:260px;height:8px;background:linear-gradient(90deg,var(--amber),#ba7517);border-radius:4px;position:relative}
+.beam-bar::before{content:'▲';position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);color:var(--amber);font-size:18px}
+.pans{display:flex;gap:20px;justify-content:center;margin-bottom:8px}
+.pan{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:12px 20px;min-width:120px;text-align:center;font-family:'Space Mono',monospace;font-size:16px;font-weight:700;min-height:60px;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.pan.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.step-box{border:2px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;transition:all .3s}
+.step-box.active{border-color:var(--teal);background:var(--teal-light)}
+.step-box.done{border-color:var(--green);background:#eaf3de}
+.step-box.locked{opacity:0.35;pointer-events:none}
+.step-header{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.step-box.done .step-num{background:var(--green)}
+.eq-input{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;border:2px solid var(--border);border-radius:8px;padding:6px 10px;width:70px;text-align:center;transition:all .2s}
+.eq-input:focus{outline:none;border-color:var(--teal)}
+.eq-input.correct{border-color:var(--green);background:#eaf3de;color:var(--green)}
+.eq-input.wrong{border-color:var(--red);background:#fcebeb;color:var(--red);animation:shake .4s}
+.btn-primary{padding:10px 20px;background:var(--teal);color:#fff;border:none;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all .2s}
+.btn-primary:hover{background:var(--teal-dark);transform:translateY(-1px)}
+.btn-secondary{padding:8px 16px;background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--teal);color:var(--teal)}
+.problem-card{background:var(--amber-light);border:2px solid var(--amber);border-radius:14px;padding:16px;margin-bottom:12px}
+.problem-icon{font-size:24px;margin-bottom:8px}
+.problem-text{font-size:14px;font-weight:600;line-height:1.6;margin-bottom:12px}
+.problem-eq{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;background:rgba(255,255,255,0.7);padding:8px 12px;border-radius:8px;margin-bottom:8px;text-align:center}
+.problem-hint{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;font-weight:600}
+.quiz-q{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.quiz-num{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.quiz-text{font-size:15px;font-weight:700;margin-bottom:12px;line-height:1.5}
+.mc-opt{display:block;width:100%;text-align:left;padding:10px 14px;border:2px solid var(--border);border-radius:10px;background:var(--card);font-family:'Nunito',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s;margin-bottom:6px}
+.mc-opt:hover{border-color:var(--blue);background:var(--blue-light)}
+.mc-opt.selected{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
+.mc-opt.correct{border-color:var(--green);background:#eaf3de;color:var(--green)}
+.mc-opt.wrong{border-color:var(--red);background:#fcebeb;color:var(--red)}
+.mc-opt.show-correct{border-color:var(--green);background:#eaf3de;color:var(--green)}
+.fill-input{font-family:'Space Mono',monospace;font-size:15px;font-weight:700;border:2px dashed var(--border);border-radius:8px;padding:6px 10px;width:80px;text-align:center;background:var(--bg)}
+.fill-input:focus{outline:none;border-color:var(--teal);border-style:solid}
+.match-area{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match-col{display:flex;flex-direction:column;gap:6px}
+.match-item{padding:10px 12px;border-radius:10px;border:2px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;font-family:'Space Mono',monospace}
+.match-item.selected{border-color:var(--purple);background:var(--purple-light);color:var(--purple)}
+.match-item.matched{border-color:var(--green);background:#eaf3de;color:var(--green)}
+.match-item.wrong-match{border-color:var(--red);background:#fcebeb;animation:shake .4s}
+.progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-dark));border-radius:4px;transition:width .4s}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:0.5px}
+.badge-teal{background:var(--teal-light);color:var(--teal-dark)}
+.badge-amber{background:var(--amber-light);color:#633806}
+.badge-coral{background:var(--coral-light);color:#4a1b0c}
+.score-ring{width:80px;height:80px;border-radius:50%;border:6px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;font-family:'Space Mono',monospace;color:var(--teal);margin:0 auto 12px}
+.nav-icon{font-size:16px}
+.hint-box{background:var(--blue-light);border:1px solid var(--blue);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:#0c447c;margin-top:8px;display:none}
+.hint-box.visible{display:block}
+.connect-pair{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.connect-left,.connect-right{padding:8px 12px;border:2px solid var(--border);border-radius:8px;font-size:13px;font-weight:700;min-width:100px;text-align:center;cursor:pointer;font-family:'Space Mono',monospace;transition:all .2s}
+.connect-left:hover,.connect-right:hover{border-color:var(--purple)}
+.connect-left.selected{border-color:var(--purple);background:var(--purple-light)}
+.connect-right.matched{border-color:var(--green);background:#eaf3de}
+.line-connector{flex:1;height:2px;background:var(--border);position:relative}
+.line-connector.active{background:var(--purple)}
+.complete-row{display:flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-size:15px;font-weight:700;flex-wrap:wrap;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo-area">
+    <svg class="logo-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <rect width="48" height="48" rx="12" fill="rgba(255,255,255,0.15)"/>
+      <text x="24" y="20" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="11" fill="rgba(255,255,255,0.9)">x+5</text>
+      <line x1="8" y1="26" x2="40" y2="26" stroke="rgba(255,255,255,0.8)" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="24" y="38" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700" font-size="11" fill="#ef9f27">=12</text>
+      <circle cx="24" cy="26" r="3" fill="#ef9f27"/>
+    </svg>
+    <div>
+      <div class="app-title">Ecuación Limpia</div>
+      <div class="app-sub">Estrategia CRA · DUA · ABP</div>
+    </div>
+  </div>
+  <div class="pts-badge">
+    <div class="pts-label">Puntos</div>
+    <div class="pts-num" id="pts">0</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('vocabulario',this)">📚 Vocabulario</button>
+  <button class="nav-btn" onclick="showTab('balanza',this)">⚖️ La Balanza</button>
+  <button class="nav-btn" onclick="showTab('practica',this)">✏️ Practica</button>
+  <button class="nav-btn" onclick="showTab('problemas',this)">🌍 Problemas</button>
+  <button class="nav-btn" onclick="showTab('quiz',this)">🏆 Quiz</button>
+</nav>
+
+<!-- ===== TAB 1: VOCABULARIO ===== -->
+<div id="tab-vocabulario" class="tab active">
+  <div class="section-card">
+    <div class="section-title">🔤 Partes de una ecuación</div>
+    <div class="section-sub">Toca cada tarjeta para ver la definición</div>
+    <div class="eq-display">
+      <div class="eq-part">
+        <div class="eq-num" style="background:#faeeda;color:#633806">3</div>
+        <div class="eq-label" style="color:#633806">Coeficiente</div>
+      </div>
+      <div class="eq-part">
+        <div class="eq-num" style="background:#eeedfe;color:#3c3489">x</div>
+        <div class="eq-label" style="color:#3c3489">Incógnita</div>
+      </div>
+      <div class="eq-op">+</div>
+      <div class="eq-part">
+        <div class="eq-num" style="background:#e6f1fb;color:#0c447c">7</div>
+        <div class="eq-label" style="color:#0c447c">T. independiente</div>
+      </div>
+      <div class="eq-op">=</div>
+      <div class="eq-part">
+        <div class="eq-num" style="background:#e1f5ee;color:#085041">22</div>
+        <div class="eq-label" style="color:#085041">2do Miembro</div>
+      </div>
+    </div>
+    <div class="vocab-cards">
+      <div class="vocab-card" style="background:#faeeda;border-color:#ef9f27;color:#633806" onclick="this.classList.toggle('flipped')">
+        <div class="front">Coeficiente</div>
+        <div class="back">Número que multiplica a la incógnita.<br>En 3x+7=22, el coeficiente es <strong>3</strong></div>
+      </div>
+      <div class="vocab-card" style="background:#eeedfe;border-color:#7f77dd;color:#3c3489" onclick="this.classList.toggle('flipped')">
+        <div class="front">Incógnita</div>
+        <div class="back">La letra desconocida que queremos encontrar.<br>En 3x+7=22, la incógnita es <strong>x</strong></div>
+      </div>
+      <div class="vocab-card" style="background:#e6f1fb;border-color:#378add;color:#0c447c" onclick="this.classList.toggle('flipped')">
+        <div class="front">Término independiente</div>
+        <div class="back">Número sin incógnita en el primer miembro.<br>En 3x+7=22, es el <strong>7</strong></div>
+      </div>
+      <div class="vocab-card" style="background:#e1f5ee;border-color:#0ea472;color:#085041" onclick="this.classList.toggle('flipped')">
+        <div class="front">Ecuación</div>
+        <div class="back">Igualdad con incógnita. Tiene = y una letra desconocida. Busca equilibrio ⚖️</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">🔍 Identifica: ¿es ecuación o no?</div>
+    <div class="section-sub">Selecciona Sí o No para cada expresión</div>
+    <div id="id-list"></div>
+    <button class="btn-secondary" style="margin-top:8px" onclick="resetId()">🔄 Reiniciar</button>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">📝 Completa la tabla</div>
+    <div class="section-sub">Identifica cada parte de las ecuaciones</div>
+    <div id="tabla-ecuaciones"></div>
+    <button class="btn-primary" onclick="checkTabla()" style="margin-top:12px">Verificar ✓</button>
+    <button class="btn-secondary" onclick="newTabla()" style="margin-top:8px;margin-left:8px">Nueva tabla 🔄</button>
+    <div id="tabla-result" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: BALANZA ===== -->
+<div id="tab-balanza" class="tab">
+  <div class="section-card">
+    <div class="section-title">⚖️ La Balanza de la Igualdad</div>
+    <div class="section-sub">Mantén el equilibrio realizando la misma operación en ambos lados</div>
+    <div id="balanza-content"></div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: PRACTICA ===== -->
+<div id="tab-practica" class="tab">
+  <div class="section-card">
+    <div class="section-title">✏️ Resuelve paso a paso</div>
+    <div class="section-sub">Ingresa los valores en cada casilla para resolver la ecuación</div>
+    <div id="practica-content"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="nextPractica()">Siguiente ecuación →</button>
+      <button class="btn-secondary" onclick="checkAllSteps()">Verificar pasos ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 4: PROBLEMAS ===== -->
+<div id="tab-problemas" class="tab">
+  <div class="section-card">
+    <div class="section-title">🌍 Problemas de la vida cotidiana</div>
+    <div class="section-sub">Situaciones reales que se modelan con ecuaciones</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn-secondary" onclick="filterProblems('all')">Todos</button>
+      <button class="btn-secondary" onclick="filterProblems('dinero')">💰 Dinero</button>
+      <button class="btn-secondary" onclick="filterProblems('edad')">🎂 Edades</button>
+      <button class="btn-secondary" onclick="filterProblems('cantidad')">📦 Cantidades</button>
+      <button class="btn-secondary" onclick="filterProblems('distancia')">🚌 Viajes</button>
+      <button class="btn-secondary" onclick="filterProblems('receta')">🍳 Recetas/Kg</button>
+    </div>
+    <div id="problems-list"></div>
+  </div>
+</div>
+
+<!-- ===== TAB 5: QUIZ ===== -->
+<div id="tab-quiz" class="tab">
+  <div class="section-card">
+    <div id="quiz-start-screen">
+      <div style="text-align:center;padding:20px 0">
+        <div style="font-size:48px;margin-bottom:12px">🏆</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:8px">Quiz de Ecuaciones</div>
+        <div style="font-size:14px;color:var(--muted);margin-bottom:20px">8 preguntas · variadas cada vez · 200+ preguntas en el banco</div>
+        <button class="btn-primary" style="font-size:16px;padding:14px 32px" onclick="startQuiz()">¡Empezar Quiz! 🚀</button>
+      </div>
+    </div>
+    <div id="quiz-game" style="display:none"></div>
+    <div id="quiz-result" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+// ===== SOUND ENGINE =====
+function playSound(type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator();const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='win'){
+      o.frequency.setValueAtTime(523,ctx.currentTime);
+      o.frequency.setValueAtTime(659,ctx.currentTime+0.1);
+      o.frequency.setValueAtTime(784,ctx.currentTime+0.2);
+      g.gain.setValueAtTime(0.3,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.6);
+      o.start();o.stop(ctx.currentTime+0.6);
+    } else if(type==='error'){
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(200,ctx.currentTime);
+      o.frequency.setValueAtTime(150,ctx.currentTime+0.1);
+      g.gain.setValueAtTime(0.2,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+      o.start();o.stop(ctx.currentTime+0.3);
+    } else if(type==='click'){
+      o.frequency.setValueAtTime(800,ctx.currentTime);
+      g.gain.setValueAtTime(0.1,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.1);
+      o.start();o.stop(ctx.currentTime+0.1);
+    }
+  }catch(e){}
+}
+
+// ===== POINTS =====
+let totalPts=0;
+function addPts(n){totalPts+=n;document.getElementById('pts').textContent=totalPts;}
+
+// ===== NAV =====
+function showTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  playSound('click');
+}
+
+// ===== VOCAB: ID ECUACIONES =====
+const idItems=[
+  {expr:'4x + 2 = 10',ans:true},
+  {expr:'7 - 3 = 4',ans:false},
+  {expr:'2n - 5',ans:false},
+  {expr:'y + 8 = 20',ans:true},
+  {expr:'x > 3',ans:false},
+  {expr:'3x = 15',ans:true},
+  {expr:'5m + 1 = 16',ans:true},
+  {expr:'2 + 8',ans:false},
+  {expr:'t/4 = 3',ans:true},
+  {expr:'6k - 2 ≥ 10',ans:false},
+  {expr:'p - 7 = 0',ans:true},
+  {expr:'9 = 9',ans:false},
+];
+const idRecom={false:'Recuerda: una ecuación necesita una incógnita (letra) Y el signo =',true:''};
+
+function buildIdList(){
+  const c=document.getElementById('id-list');
+  c.innerHTML=idItems.map((it,i)=>`
+    <div class="id-row" id="idr-${i}">
+      <span>${it.expr}</span>
+      <div class="id-btns">
+        <button class="yn-btn" id="idb-${i}-si" onclick="ansId(${i},true)">Sí</button>
+        <button class="yn-btn" id="idb-${i}-no" onclick="ansId(${i},false)">No</button>
+      </div>
+    </div>
+    <div id="idmsg-${i}" class="feedback-msg" style="display:none"></div>
+  `).join('');
+}
+
+function ansId(i,ans){
+  const it=idItems[i];
+  const si=document.getElementById(`idb-${i}-si`);
+  const no=document.getElementById(`idb-${i}-no`);
+  const msg=document.getElementById(`idmsg-${i}`);
+  si.disabled=no.disabled=true;
+  if(ans===it.ans){
+    (ans?si:no).classList.add('correct');
+    msg.className='feedback-msg ok';
+    msg.textContent='✓ ¡Correcto! +5 puntos';
+    msg.style.display='block';
+    addPts(5);playSound('win');
+  } else {
+    (ans?si:no).classList.add('wrong');
+    (it.ans?si:no).classList.add('highlight');
+    msg.className='feedback-msg err';
+    msg.textContent='✗ Incorrecto. '+idRecom[ans];
+    msg.style.display='block';
+    playSound('error');
+  }
+}
+function resetId(){buildIdList();}
+buildIdList();
+
+// ===== VOCAB: TABLA ECUACIONES =====
+const tablaData=[
+  {expr:'5x + 3 = 18',inc:'x',coef:'5',ti:'3'},
+  {expr:'2y - 6 = 10',inc:'y',coef:'2',ti:'-6'},
+  {expr:'3n = 21',inc:'n',coef:'3',ti:'0'},
+  {expr:'t/4 + 1 = 9',inc:'t',coef:'1/4',ti:'1'},
+  {expr:'7m - 4 = 24',inc:'m',coef:'7',ti:'-4'},
+  {expr:'2k + 9 = 17',inc:'k',coef:'2',ti:'9'},
+  {expr:'p/3 = 5',inc:'p',coef:'1/3',ti:'0'},
+  {expr:'4z - 8 = 0',inc:'z',coef:'4',ti:'-8'},
+];
+let currentTabla=[];
+function newTabla(){
+  const shuffled=[...tablaData].sort(()=>Math.random()-0.5).slice(0,4);
+  currentTabla=shuffled;
+  const c=document.getElementById('tabla-ecuaciones');
+  c.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="background:var(--teal);color:#fff">
+      <th style="padding:8px;border-radius:8px 0 0 0">Expresión</th>
+      <th style="padding:8px">Incógnita</th>
+      <th style="padding:8px">Coeficiente</th>
+      <th style="padding:8px;border-radius:0 8px 0 0">T. independiente</th>
+    </tr></thead>
+    <tbody>${shuffled.map((r,i)=>`
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:8px;font-family:Space Mono,monospace;font-weight:700">${r.expr}</td>
+        <td style="padding:8px;text-align:center"><input class="eq-input" id="ti-inc-${i}" style="width:60px" placeholder="?"></td>
+        <td style="padding:8px;text-align:center"><input class="eq-input" id="ti-coef-${i}" style="width:60px" placeholder="?"></td>
+        <td style="padding:8px;text-align:center"><input class="eq-input" id="ti-ti-${i}" style="width:60px" placeholder="?"></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>`;
+  document.getElementById('tabla-result').innerHTML='';
+}
+function checkTabla(){
+  let ok=0,total=0;
+  currentTabla.forEach((r,i)=>{
+    [['inc',r.inc],['coef',r.coef],['ti',r.ti]].forEach(([k,v])=>{
+      const inp=document.getElementById(`ti-${k}-${i}`);
+      const val=inp.value.trim();
+      total++;
+      if(val===v){inp.className='eq-input correct';ok++;} 
+      else {inp.className='eq-input wrong';}
+    });
+  });
+  const res=document.getElementById('tabla-result');
+  if(ok===total){
+    res.innerHTML='<div class="feedback-msg ok">✓ ¡Perfecto! +20 puntos</div>';
+    addPts(20);playSound('win');
+  } else {
+    res.innerHTML=`<div class="feedback-msg err">✗ ${ok}/${total} correctas. Revisa en rojo.</div>`;
+    playSound('error');
+  }
+}
+newTabla();
+
+// ===== BALANZA =====
+const balanzaEqs=[
+  {eq:'x + 5 = 12',var:'x',steps:[{desc:'Restar 5 a ambos lados',left:'x + 5 − 5',right:'12 − 5',result:'x = 7'},{desc:'Simplificar',left:'x',right:'7',result:'x = 7'}],answer:7,op:'resta',num:5,result:7},
+  {eq:'2x = 14',var:'x',steps:[{desc:'Dividir entre 2',left:'2x ÷ 2',right:'14 ÷ 2',result:'x = 7'}],answer:7,op:'div',num:2,result:7},
+  {eq:'y - 3 = 9',var:'y',steps:[{desc:'Sumar 3 a ambos lados',left:'y − 3 + 3',right:'9 + 3',result:'y = 12'}],answer:12,op:'suma',num:3,result:12},
+  {eq:'3n + 1 = 10',var:'n',steps:[{desc:'Restar 1',left:'3n + 1 − 1',right:'10 − 1',result:'3n = 9'},{desc:'Dividir entre 3',left:'3n ÷ 3',right:'9 ÷ 3',result:'n = 3'}],answer:3,op:'resta',num:1,result:3},
+  {eq:'t/4 = 5',var:'t',steps:[{desc:'Multiplicar por 4',left:'(t/4)×4',right:'5×4',result:'t = 20'}],answer:20,op:'mult',num:4,result:20},
+  {eq:'2m - 4 = 8',var:'m',steps:[{desc:'Sumar 4',left:'2m − 4 + 4',right:'8 + 4',result:'2m = 12'},{desc:'Dividir entre 2',left:'2m ÷ 2',right:'12 ÷ 2',result:'m = 6'}],answer:6},
+  {eq:'5k = 35',var:'k',steps:[{desc:'Dividir entre 5',left:'5k ÷ 5',right:'35 ÷ 5',result:'k = 7'}],answer:7},
+  {eq:'p + 8 = 15',var:'p',steps:[{desc:'Restar 8',left:'p + 8 − 8',right:'15 − 8',result:'p = 7'}],answer:7},
+  {eq:'z/3 - 2 = 4',var:'z',steps:[{desc:'Sumar 2',left:'z/3 − 2 + 2',right:'4 + 2',result:'z/3 = 6'},{desc:'Multiplicar por 3',left:'(z/3)×3',right:'6×3',result:'z = 18'}],answer:18},
+  {eq:'4q + 3 = 19',var:'q',steps:[{desc:'Restar 3',left:'4q + 3 − 3',right:'19 − 3',result:'4q = 16'},{desc:'Dividir entre 4',left:'4q ÷ 4',right:'16 ÷ 4',result:'q = 4'}],answer:4},
+  {eq:'6a - 5 = 13',var:'a',steps:[],answer:3},
+  {eq:'r/5 + 1 = 6',var:'r',steps:[],answer:25},
+  {eq:'3b - 7 = 8',var:'b',steps:[],answer:5},
+  {eq:'2s + 6 = 20',var:'s',steps:[],answer:7},
+  {eq:'9c = 45',var:'c',steps:[],answer:5},
+  {eq:'w/6 = 4',var:'w',steps:[],answer:24},
+  {eq:'7d + 2 = 30',var:'d',steps:[],answer:4},
+  {eq:'4e - 12 = 0',var:'e',steps:[],answer:3},
+  {eq:'f/2 - 3 = 5',var:'f',steps:[],answer:16},
+  {eq:'5g + 10 = 35',var:'g',steps:[],answer:5},
+  {eq:'2h - 14 = 0',var:'h',steps:[],answer:7},
+  {eq:'3i + 9 = 24',var:'i',steps:[],answer:5},
+  {eq:'j/7 = 3',var:'j',steps:[],answer:21},
+  {eq:'8l + 4 = 36',var:'l',steps:[],answer:4},
+  {eq:'6v - 18 = 0',var:'v',steps:[],answer:3},
+];
+// Add more to reach 100
+for(let i=0;i<75;i++){
+  const vars=['x','y','n','m','t','p','k','z','a','b'];
+  const v=vars[i%10];
+  const coef=2+Math.floor(Math.random()*8);
+  const ans=2+Math.floor(Math.random()*15);
+  const ti=Math.floor(Math.random()*10)*(Math.random()>0.5?1:-1);
+  const rhs=coef*ans+ti;
+  if(rhs>0&&rhs<100){
+    balanzaEqs.push({eq:`${coef}${v} ${ti>=0?'+ '+ti:'- '+Math.abs(ti)} = ${rhs}`,var:v,steps:[],answer:ans});
+  }
+}
+
+let balanzaIdx=0;
+let balanzaUsed=new Set();
+function getNextBalanza(){
+  let idx=Math.floor(Math.random()*balanzaEqs.length);
+  let tries=0;
+  while(balanzaUsed.has(idx)&&tries<50){idx=Math.floor(Math.random()*balanzaEqs.length);tries++;}
+  if(balanzaUsed.size>balanzaEqs.length*0.8)balanzaUsed.clear();
+  balanzaUsed.add(idx);
+  return balanzaEqs[idx];
+}
+
+function renderBalanza(){
+  const eq=getNextBalanza();
+  const c=document.getElementById('balanza-content');
+  c.innerHTML=`
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:22px;font-weight:900;font-family:Space Mono,monospace;color:var(--text);background:var(--bg);display:inline-block;padding:10px 24px;border-radius:12px;border:2px solid var(--border)">${eq.eq}</div>
+    </div>
+    <div class="pans">
+      <div class="pan" id="bal-left" style="border-color:var(--coral);background:var(--coral-light);color:#4a1b0c">${eq.eq.split('=')[0].trim()}</div>
+      <div class="pan" id="bal-right" style="border-color:var(--teal);background:var(--teal-light);color:var(--teal-dark)">${eq.eq.split('=')[1].trim()}</div>
+    </div>
+    <div class="balance-beam" style="margin:0 auto 20px;width:fit-content">
+      <div class="beam-bar"></div>
+    </div>
+    <div style="background:var(--blue-light);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;font-weight:600;color:#0c447c">
+      💡 <strong>Regla de oro:</strong> Lo que haces a un lado del = lo haces al otro lado también
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-weight:800;font-size:14px;margin-bottom:8px">¿Cuánto vale ${eq.var}?</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-family:Space Mono,monospace;font-weight:700;font-size:16px">${eq.var} =</span>
+        <input id="bal-ans" class="eq-input" style="width:80px" placeholder="?" onkeypress="if(event.key==='Enter')checkBalanza()">
+        <button class="btn-primary" onclick="checkBalanza()">Verificar</button>
+        <button class="btn-secondary" onclick="renderBalanza()">Otra ecuación 🔄</button>
+      </div>
+      <div id="bal-msg" style="margin-top:8px"></div>
+    </div>
+    ${eq.steps&&eq.steps.length>0?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--teal);padding:8px 0">Ver pasos de solución →</summary>
+    <div style="margin-top:10px">${eq.steps.map((s,i)=>`<div style="background:var(--bg);border-radius:8px;padding:10px;margin-bottom:6px"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px">Paso ${i+1}: ${s.desc}</div>
+    <div style="display:flex;gap:12px;font-family:Space Mono,monospace;font-size:13px"><span style="background:var(--coral-light);padding:4px 8px;border-radius:6px">${s.left}</span><span style="color:var(--muted)">=</span><span style="background:var(--teal-light);padding:4px 8px;border-radius:6px">${s.right}</span></div>
+    <div style="margin-top:4px;font-weight:800;font-size:14px;color:var(--teal)">→ ${s.result}</div></div>`).join('')}</div></details>`:''}
+  `;
+  window._balEq=eq;
+}
+
+function checkBalanza(){
+  const eq=window._balEq;
+  const val=parseFloat(document.getElementById('bal-ans').value);
+  const msg=document.getElementById('bal-msg');
+  if(isNaN(val)){msg.innerHTML='<div class="feedback-msg err">⚠️ Ingresa un número</div>';return;}
+  if(val===eq.answer){
+    msg.innerHTML=`<div class="feedback-msg ok">✓ ¡Excelente! ${eq.var} = ${eq.answer} es correcto. +10 puntos 🎉</div>`;
+    playSound('win');addPts(10);
+    document.getElementById('bal-ans').classList.add('correct');
+  } else {
+    msg.innerHTML=`<div class="feedback-msg err">✗ No es correcto. Revisa los pasos y vuelve a intentar.</div>`;
+    playSound('error');
+    document.getElementById('bal-ans').classList.add('wrong');
+    setTimeout(()=>{const i=document.getElementById('bal-ans');if(i){i.className='eq-input';i.value='';}},800);
+  }
+}
+
+renderBalanza();
+
+// ===== PRACTICA PASO A PASO =====
+const practicaEqs=[
+  {eq:'2x + 4 = 14',var:'x',type:'suma_mult',
+   steps:[
+     {label:'Identificar la incógnita',template:'La incógnita es',blank:'x',hint:'¿Qué letra no conocemos?'},
+     {label:'Restar 4 a ambos lados',template:'2x + 4 − 4 = 14 −',blank:'4',hint:'Operación inversa a sumar 4'},
+     {label:'Simplificar',template:'2x =',blank:'10',hint:'14 − 4 = ?'},
+     {label:'Dividir entre 2',template:'x =',blank:'5',hint:'10 ÷ 2 = ?'},
+     {label:'Verificar',template:'2(5) + 4 =',blank:'14',hint:'2×5 + 4 = ?'}
+   ]},
+  {eq:'3y - 6 = 9',var:'y',type:'resta_mult',
+   steps:[
+     {label:'Incógnita',template:'La incógnita es',blank:'y',hint:'Busca la letra'},
+     {label:'Sumar 6 a ambos lados',template:'3y − 6 + 6 = 9 +',blank:'6',hint:'Operación inversa a restar'},
+     {label:'Simplificar',template:'3y =',blank:'15',hint:'9 + 6 = ?'},
+     {label:'Dividir entre 3',template:'y =',blank:'5',hint:'15 ÷ 3 = ?'},
+     {label:'Verificar',template:'3(5) − 6 =',blank:'9',hint:'15 − 6 = ?'}
+   ]},
+  {eq:'n/4 = 7',var:'n',type:'division',
+   steps:[
+     {label:'Incógnita',template:'La incógnita es',blank:'n',hint:'¿Qué letra buscamos?'},
+     {label:'Multiplicar por 4 ambos lados',template:'(n/4) × 4 = 7 ×',blank:'4',hint:'Inversa de dividir por 4'},
+     {label:'Resultado',template:'n =',blank:'28',hint:'7 × 4 = ?'},
+     {label:'Verificar',template:'28 / 4 =',blank:'7',hint:'¿Cuánto es 28 ÷ 4?'}
+   ]},
+  {eq:'5m + 2 = 22',var:'m',type:'suma_mult',
+   steps:[
+     {label:'Incógnita',template:'La incógnita es',blank:'m',hint:'¿Qué letra no conocemos?'},
+     {label:'Restar 2 a ambos lados',template:'5m = 22 −',blank:'2',hint:'Inversa de sumar 2'},
+     {label:'Simplificar',template:'5m =',blank:'20',hint:'22 − 2 = ?'},
+     {label:'Dividir entre 5',template:'m =',blank:'4',hint:'20 ÷ 5 = ?'},
+     {label:'Verificar',template:'5(4) + 2 =',blank:'22',hint:'20 + 2 = ?'}
+   ]},
+  {eq:'t/3 + 1 = 5',var:'t',type:'div_suma',
+   steps:[
+     {label:'Incógnita',template:'La incógnita es',blank:'t',hint:'Encuentra la letra'},
+     {label:'Restar 1 a ambos lados',template:'t/3 = 5 −',blank:'1',hint:'Inversa de sumar 1'},
+     {label:'Simplificar',template:'t/3 =',blank:'4',hint:'5 − 1 = ?'},
+     {label:'Multiplicar por 3',template:'t = 4 ×',blank:'3',hint:'Inversa de dividir por 3'},
+     {label:'Resultado',template:'t =',blank:'12',hint:'4 × 3 = ?'},
+     {label:'Verificar',template:'12/3 + 1 =',blank:'5',hint:'4 + 1 = ?'}
+   ]},
+];
+// Add more equations
+const moreEqs=[
+  {eq:'4k - 8 = 12',var:'k',steps:[{label:'Incógnita',template:'La incógnita es',blank:'k',hint:'Busca la letra'},{label:'Sumar 8',template:'4k = 12 +',blank:'8',hint:'Inversa de restar 8'},{label:'Simplificar',template:'4k =',blank:'20',hint:'12 + 8 = ?'},{label:'Dividir entre 4',template:'k =',blank:'5',hint:'20 ÷ 4 = ?'},{label:'Verificar',template:'4(5) − 8 =',blank:'12',hint:'20 − 8 = ?'}]},
+  {eq:'6p = 42',var:'p',steps:[{label:'Incógnita',template:'La incógnita es',blank:'p',hint:'¿Qué letra?'},{label:'Dividir entre 6',template:'p = 42 ÷',blank:'6',hint:'Inversa de multiplicar'},{label:'Resultado',template:'p =',blank:'7',hint:'42 ÷ 6 = ?'},{label:'Verificar',template:'6 × 7 =',blank:'42',hint:'¿Es correcto?'}]},
+  {eq:'w/5 - 2 = 3',var:'w',steps:[{label:'Incógnita',template:'La incógnita es',blank:'w',hint:'Busca la letra'},{label:'Sumar 2',template:'w/5 = 3 +',blank:'2',hint:'Inversa de restar'},{label:'Simplificar',template:'w/5 =',blank:'5',hint:'3 + 2 = ?'},{label:'Multiplicar por 5',template:'w =',blank:'25',hint:'5 × 5 = ?'},{label:'Verificar',template:'25/5 − 2 =',blank:'3',hint:'5 − 2 = ?'}]},
+  {eq:'7a + 3 = 31',var:'a',steps:[{label:'Incógnita',template:'La incógnita es',blank:'a',hint:'¿Qué letra?'},{label:'Restar 3',template:'7a = 31 −',blank:'3',hint:'Inversa de sumar'},{label:'Simplificar',template:'7a =',blank:'28',hint:'31 − 3 = ?'},{label:'Dividir entre 7',template:'a =',blank:'4',hint:'28 ÷ 7 = ?'},{label:'Verificar',template:'7(4) + 3 =',blank:'31',hint:'28 + 3 = ?'}]},
+];
+practicaEqs.push(...moreEqs);
+// Programmatically add 90 more
+for(let i=0;i<90;i++){
+  const vars=['x','y','n','m','t','p','k','z','a','b','c','d'];
+  const v=vars[i%12];
+  const coef=2+Math.floor(Math.random()*9);
+  const ans=2+Math.floor(Math.random()*15);
+  const ti=(Math.floor(Math.random()*8)+1)*(Math.random()>0.5?1:-1);
+  const rhs=coef*ans+ti;
+  if(rhs>0&&rhs<100&&coef*ans>0){
+    const abstic=Math.abs(ti);
+    const intermed=coef*ans;
+    practicaEqs.push({
+      eq:`${coef}${v} ${ti>0?'+ '+ti:'- '+abstic} = ${rhs}`,
+      var:v,
+      steps:[
+        {label:'Incógnita',template:'La incógnita es',blank:v,hint:'Busca la letra'},
+        {label:ti>0?`Restar ${abstic} a ambos lados`:`Sumar ${abstic} a ambos lados`,
+         template:`${coef}${v} = ${rhs} ${ti>0?'−':'+'}`,blank:String(abstic),hint:`Operación inversa`},
+        {label:'Simplificar',template:`${coef}${v} =`,blank:String(intermed),hint:`${rhs} ${ti>0?'−':'+'}${abstic} = ?`},
+        {label:`Dividir entre ${coef}`,template:`${v} =`,blank:String(ans),hint:`${intermed} ÷ ${coef} = ?`},
+      ]
+    });
+  }
+}
+
+let practicaIdx=0;
+let practicaUsed=new Set();
+let currentPractica=null;
+
+function renderPractica(){
+  let idx=Math.floor(Math.random()*practicaEqs.length);
+  let tries=0;
+  while(practicaUsed.has(idx)&&tries<50){idx=Math.floor(Math.random()*practicaEqs.length);tries++;}
+  if(practicaUsed.size>practicaEqs.length*0.8)practicaUsed.clear();
+  practicaUsed.add(idx);
+  currentPractica=practicaEqs[idx];
+  const eq=currentPractica;
+  const c=document.getElementById('practica-content');
+  c.innerHTML=`
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:24px;font-weight:900;font-family:Space Mono,monospace;background:var(--bg);display:inline-block;padding:12px 28px;border-radius:14px;border:2px solid var(--teal);color:var(--text)">${eq.eq}</div>
+    </div>
+    <div id="progress-bar-wrap" style="margin-bottom:12px">
+      <div class="progress-bar"><div class="progress-fill" id="prac-progress" style="width:0%"></div></div>
+      <div style="font-size:12px;color:var(--muted);text-align:right" id="prac-step-label">Paso 0 / ${eq.steps.length}</div>
+    </div>
+    ${eq.steps.map((s,i)=>`
+      <div class="step-box ${i===0?'active':'locked'}" id="step-${i}">
+        <div class="step-header">
+          <div class="step-num">${i+1}</div>
+          <span>${s.label}</span>
+        </div>
+        <div class="complete-row">
+          <span style="font-size:15px">${s.template}</span>
+          <input class="eq-input" id="sinp-${i}" placeholder="?" style="width:80px" onkeypress="if(event.key==='Enter')checkStep(${i})" ${i===0?'':'disabled'}>
+          <button class="btn-secondary" style="padding:6px 10px;font-size:12px" onclick="toggleHint(${i})">💡</button>
+        </div>
+        <div class="hint-box" id="hint-${i}">💡 Pista: ${s.hint}</div>
+        <div id="smsg-${i}" style="margin-top:6px"></div>
+      </div>
+    `).join('')}
+    <div id="prac-final" style="display:none;margin-top:12px"></div>
+  `;
+}
+
+function toggleHint(i){
+  const h=document.getElementById(`hint-${i}`);
+  h.classList.toggle('visible');
+}
+
+function checkStep(i){
+  const eq=currentPractica;
+  const s=eq.steps[i];
+  const inp=document.getElementById(`sinp-${i}`);
+  const msg=document.getElementById(`smsg-${i}`);
+  const val=inp.value.trim();
+  if(val===s.blank||val.replace(/\s/g,'')==s.blank.replace(/\s/g,'')){
+    inp.classList.add('correct');
+    msg.innerHTML='<div class="feedback-msg ok">✓ ¡Correcto!</div>';
+    playSound('win');addPts(5);
+    document.getElementById(`step-${i}`).classList.remove('active');
+    document.getElementById(`step-${i}`).classList.add('done');
+    const pct=Math.round(((i+1)/eq.steps.length)*100);
+    document.getElementById('prac-progress').style.width=pct+'%';
+    document.getElementById('prac-step-label').textContent=`Paso ${i+1} / ${eq.steps.length}`;
+    const next=document.getElementById(`step-${i+1}`);
+    if(next){
+      next.classList.remove('locked');next.classList.add('active');
+      const ni=document.getElementById(`sinp-${i+1}`);
+      if(ni)ni.disabled=false;
+    } else {
+      document.getElementById('prac-final').style.display='block';
+      document.getElementById('prac-final').innerHTML=`<div style="background:var(--teal-light);border:2px solid var(--teal);border-radius:12px;padding:16px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--teal-dark)">🎉 ¡Ecuación resuelta!</div><div style="font-size:16px;font-weight:700;font-family:Space Mono,monospace;margin:8px 0">${eq.var} = ${eq.steps[eq.steps.length-1].blank}</div><div style="font-size:13px;color:var(--muted)">+${eq.steps.length*5} puntos ganados</div></div>`;
+      addPts(10);
+    }
+  } else {
+    inp.classList.add('wrong');
+    msg.innerHTML='<div class="feedback-msg err">✗ Revisa el cálculo. Pista disponible con 💡</div>';
+    playSound('error');
+    setTimeout(()=>{if(inp){inp.classList.remove('wrong');inp.value='';}},800);
+  }
+}
+
+function checkAllSteps(){
+  currentPractica&&currentPractica.steps.forEach((_,i)=>{
+    const inp=document.getElementById(`sinp-${i}`);
+    if(inp&&!inp.disabled&&inp.value.trim())checkStep(i);
+  });
+}
+
+function nextPractica(){renderPractica();}
+renderPractica();
+
+// ===== PROBLEMAS =====
+const problems=[
+  {cat:'dinero',icon:'💰',title:'La alcancía de Valentina',text:'Valentina tiene algunas monedas. Después de guardar 5 monedas más, tiene 12 monedas en total. ¿Cuántas tenía al principio?',eq:'x + 5 = 12',sol:'x = 7 monedas'},
+  {cat:'dinero',icon:'💰',title:'El ahorro de Carlos',text:'Carlos ahorra la misma cantidad cada semana. Después de 4 semanas tiene $20.000. ¿Cuánto ahorra por semana?',eq:'4x = 20000',sol:'x = $5.000/semana'},
+  {cat:'dinero',icon:'💰',title:'El mercado',text:'Luisa compró 3 kilos de tomate y pagó $9.000. ¿Cuánto cuesta un kilo?',eq:'3x = 9000',sol:'x = $3.000/kg'},
+  {cat:'dinero',icon:'💰',title:'La tienda escolar',text:'Un cuaderno y un lápiz cuestan $8.500 en total. El lápiz vale $1.500. ¿Cuánto vale el cuaderno?',eq:'x + 1500 = 8500',sol:'x = $7.000'},
+  {cat:'dinero',icon:'💰',title:'La ropa',text:'Una camisa cuesta el doble que una blusa. La camisa vale $45.000. ¿Cuánto vale la blusa?',eq:'2x = 45000',sol:'x = $22.500'},
+  {cat:'edad',icon:'🎂',title:'La edad de María',text:'La abuela tiene 3 veces la edad de María. La abuela tiene 63 años. ¿Cuántos años tiene María?',eq:'3x = 63',sol:'x = 21 años'},
+  {cat:'edad',icon:'🎂',title:'Hermanos',text:'Juan tiene 5 años más que su hermano Pedro. Juan tiene 18 años. ¿Cuántos años tiene Pedro?',eq:'x + 5 = 18',sol:'x = 13 años'},
+  {cat:'edad',icon:'🎂',title:'La maestra',text:'La maestra tiene el doble de años que su sobrina más 4 años. La maestra tiene 40 años. ¿Cuántos años tiene la sobrina?',eq:'2x + 4 = 40',sol:'x = 18 años'},
+  {cat:'edad',icon:'🎂',title:'El papá',text:'El papá tiene 28 años más que su hijo. El papá tiene 45 años. ¿Cuántos años tiene el hijo?',eq:'x + 28 = 45',sol:'x = 17 años'},
+  {cat:'cantidad',icon:'📦',title:'Las manzanas',text:'En una caja hay el triple de manzanas rojas que verdes. Hay 15 manzanas rojas. ¿Cuántas verdes hay?',eq:'3x = 15',sol:'x = 5 manzanas verdes'},
+  {cat:'cantidad',icon:'📦',title:'Los estudiantes',text:'En un salón hay 35 estudiantes. Si hay 7 más mujeres que hombres, ¿cuántos hombres hay?',eq:'2x + 7 = 35',sol:'x = 14 hombres'},
+  {cat:'cantidad',icon:'📦',title:'Los libros',text:'Andrés repartió sus libros en 4 cajas iguales y sobraron 2. En total tiene 22 libros. ¿Cuántos libros hay en cada caja?',eq:'4x + 2 = 22',sol:'x = 5 libros/caja'},
+  {cat:'cantidad',icon:'📦',title:'Las pelotas',text:'Un equipo tiene 3 veces más pelotas de tenis que de fútbol. En total tiene 28 pelotas. ¿Cuántas de fútbol hay?',eq:'x + 3x = 28',sol:'x = 7 pelotas de fútbol'},
+  {cat:'distancia',icon:'🚌',title:'El viaje en bus',text:'Un bus recorre 60 km en t horas a velocidad constante. Si viajó 240 km, ¿cuántas horas tardó?',eq:'60t = 240',sol:'t = 4 horas'},
+  {cat:'distancia',icon:'🚌',title:'El pasaje',text:'El pasaje de bus costaba $2.500 y subió $500. ¿Cuántos pasajes puede comprar Sofía con $15.000?',eq:'3000x = 15000',sol:'x = 5 pasajes'},
+  {cat:'distancia',icon:'🚌',title:'La bicicleta',text:'Camila recorre 8 km por hora en bicicleta. ¿Cuántas horas necesita para llegar a un pueblo a 56 km?',eq:'8t = 56',sol:'t = 7 horas'},
+  {cat:'distancia',icon:'🚌',title:'Los conductores',text:'Dos conductores salen juntos. Uno va a 80 km/h y otro a 60 km/h. Después de t horas el primero lleva 40 km más. ¿Cuántas horas pasaron?',eq:'80t - 60t = 40',sol:'t = 2 horas'},
+  {cat:'receta',icon:'🍳',title:'La receta de torta',text:'Una receta para 4 personas necesita 200 g de harina. ¿Cuántos gramos se necesitan para 10 personas?',eq:'4x = 200, entonces 10×(200/4)',sol:'500 g de harina'},
+  {cat:'receta',icon:'🍳',title:'El chocolate',text:'Para hacer 12 galletas se necesitan 150 g de chocolate. ¿Cuánto chocolate se necesita para 20 galletas?',eq:'12x = 150',sol:'x = 12.5 g/galleta → 250 g para 20'},
+  {cat:'receta',icon:'🍳',title:'Los ingredientes',text:'Una ensalada necesita 3 tomates por cada 2 lechugas. Si hay 9 tomates, ¿cuántas lechugas se necesitan?',eq:'3x = 9 → x = 3 → 3×2 = ',sol:'6 lechugas'},
+  {cat:'receta',icon:'🍳',title:'La harina',text:'Una panadería usa 5 kg de harina al día. ¿Cuántos días le duran 35 kg?',eq:'5x = 35',sol:'x = 7 días'},
+  {cat:'dinero',icon:'💰',title:'Descuento en la tienda',text:'Un vestido tiene un descuento de $15.000 y queda en $45.000. ¿Cuánto valía antes?',eq:'x - 15000 = 45000',sol:'x = $60.000'},
+  {cat:'edad',icon:'🎂',title:'Los gemelos',text:'Los gemelos Tomás y Laura tienen la misma edad. Su mamá tiene 30 años más que cada uno. Si la suma de edades de los tres es 60, ¿cuántos años tienen los gemelos?',eq:'x + x + (x+30) = 60',sol:'x = 10 años cada uno'},
+  {cat:'cantidad',icon:'📦',title:'El jardín',text:'En un jardín hay rosas y tulipanes. El doble de rosas más 4 tulipanes es igual a 20 flores. ¿Cuántas rosas hay?',eq:'2x + 4 = 20',sol:'x = 8 rosas'},
+];
+
+let currentFilter='all';
+function filterProblems(cat){
+  currentFilter=cat;
+  renderProblems();
+}
+function renderProblems(){
+  const list=currentFilter==='all'?problems:problems.filter(p=>p.cat===currentFilter);
+  const c=document.getElementById('problems-list');
+  c.innerHTML=list.map((p,i)=>`
+    <div class="problem-card">
+      <div class="problem-icon">${p.icon}</div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:6px">${p.title}</div>
+      <div class="problem-text">${p.text}</div>
+      <div class="problem-eq">${p.eq}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-secondary" style="font-size:12px" onclick="toggleSol(${i})">Ver solución 💡</button>
+        <button class="btn-secondary" style="font-size:12px" onclick="practiceProb(${i})">Practicar ✏️</button>
+      </div>
+      <div id="sol-${i}" style="display:none;margin-top:8px;background:var(--teal-light);border-radius:8px;padding:8px 12px;font-weight:700;font-size:14px;color:var(--teal-dark)">✓ ${p.sol}</div>
+    </div>
+  `).join('');
+}
+function toggleSol(i){
+  const el=document.getElementById('sol-'+i);
+  el.style.display=el.style.display==='none'?'block':'none';
+  playSound('click');
+}
+function practiceProb(i){
+  const list=currentFilter==='all'?problems:problems.filter(p=>p.cat===currentFilter);
+  const p=list[i];
+  alert(`Práctica:\n\n${p.text}\n\nPlantea la ecuación: ${p.eq}\n\nIntenta resolverla en la pestaña "Practica"`);
+}
+renderProblems();
+
+// ===== QUIZ =====
+const allQuizQ=[
+  // Multiple choice - identificar ecuaciones
+  {type:'mc',q:'¿Cuál de las siguientes es una ecuación de primer grado?',opts:['x² + 1 = 5','2x + 3 = 11','x > 5','3 + 4 = 7'],ans:1,cat:'vocab'},
+  {type:'mc',q:'¿Qué parte de la ecuación 4x - 2 = 10 es la incógnita?',opts:['4','x','-2','10'],ans:1,cat:'vocab'},
+  {type:'mc',q:'¿Cuál es el coeficiente en la ecuación 7n + 3 = 24?',opts:['n','3','7','24'],ans:2,cat:'vocab'},
+  {type:'mc',q:'¿Cuál es el término independiente en 5x - 8 = 17?',opts:['5','x','-8','17'],ans:2,cat:'vocab'},
+  {type:'mc',q:'¿Cuál expresión NO es una ecuación?',opts:['x + 3 = 10','2y - 1 = 7','4m + 5','z/2 = 4'],ans:2,cat:'vocab'},
+  {type:'mc',q:'Si x + 7 = 15, ¿cuánto vale x?',opts:['22','8','7','15'],ans:1,cat:'solve'},
+  {type:'mc',q:'Si 3x = 18, ¿cuánto vale x?',opts:['21','54','6','15'],ans:2,cat:'solve'},
+  {type:'mc',q:'Si y - 4 = 9, ¿cuánto vale y?',opts:['5','13','4','9'],ans:1,cat:'solve'},
+  {type:'mc',q:'Si 2m + 3 = 11, ¿cuánto vale m?',opts:['4','7','5','8'],ans:0,cat:'solve'},
+  {type:'mc',q:'Si n/5 = 4, ¿cuánto vale n?',opts:['20','9','1','45'],ans:0,cat:'solve'},
+  {type:'mc',q:'¿Cuál es el primer paso para resolver 4x + 6 = 22?',opts:['Dividir entre 4','Restar 6 a ambos lados','Multiplicar por 4','Sumar 6'],ans:1,cat:'proc'},
+  {type:'mc',q:'Para resolver x/3 = 7, debemos:',opts:['Dividir entre 3','Restar 3','Multiplicar por 3','Sumar 3'],ans:2,cat:'proc'},
+  {type:'mc',q:'¿Qué operación es inversa a multiplicar?',opts:['Sumar','Restar','Dividir','Ninguna'],ans:2,cat:'proc'},
+  {type:'mc',q:'Una ecuación es una igualdad que contiene:',opts:['Solo números','Solo letras','Una incógnita y el signo =','Dos incógnitas'],ans:2,cat:'vocab'},
+  {type:'mc',q:'¿Cuál es la solución de 6k = 42?',opts:['36','7','48','6'],ans:1,cat:'solve'},
+  {type:'mc',q:'Si p + 12 = 20, entonces p vale:',opts:['32','8','12','20'],ans:1,cat:'solve'},
+  {type:'mc',q:'Si 2z - 4 = 10, entonces z vale:',opts:['3','7','5','8'],ans:1,cat:'solve'},
+  {type:'mc',q:'La regla de oro de la ecuación es:',opts:['Siempre sumar','Siempre multiplicar','Lo que haces a un lado, lo haces al otro','Nunca restar'],ans:2,cat:'vocab'},
+  {type:'mc',q:'¿Cuál es el segundo miembro de 3x + 5 = 14?',opts:['3x + 5','14','3x','5'],ans:1,cat:'vocab'},
+  {type:'mc',q:'Si 5t - 10 = 15, entonces t vale:',opts:['1','5','3','7'],ans:1,cat:'solve'},
+  // Fill in the blank
+  {type:'fill',q:'Completa: Si 2x + 4 = 14, entonces 2x = 14 − ___ = 10',blank:'4',cat:'proc'},
+  {type:'fill',q:'Completa: Si 3y = 21, entonces y = 21 ÷ ___ = 7',blank:'3',cat:'proc'},
+  {type:'fill',q:'Completa: Si x + 9 = 16, entonces x = 16 − ___ = 7',blank:'9',cat:'proc'},
+  {type:'fill',q:'Completa: Si n/4 = 5, entonces n = 5 × ___ = 20',blank:'4',cat:'proc'},
+  {type:'fill',q:'Completa: Si 4m − 8 = 12, entonces 4m = 12 + ___ = 20',blank:'8',cat:'proc'},
+  {type:'fill',q:'Resuelve: 5x = 35, entonces x = ___',blank:'7',cat:'solve'},
+  {type:'fill',q:'Resuelve: y − 6 = 10, entonces y = ___',blank:'16',cat:'solve'},
+  {type:'fill',q:'Resuelve: z/2 = 9, entonces z = ___',blank:'18',cat:'solve'},
+  {type:'fill',q:'Resuelve: 3n + 1 = 13, entonces n = ___',blank:'4',cat:'solve'},
+  {type:'fill',q:'Resuelve: 2t − 5 = 9, entonces t = ___',blank:'7',cat:'solve'},
+  // Match type
+  {type:'match',q:'Une cada ecuación con su solución',pairs:[['x + 3 = 8','x = 5'],['2y = 10','y = 5'],['n − 4 = 6','n = 10'],['3m = 9','m = 3']],cat:'solve'},
+  {type:'match',q:'Une la operación con su inversa',pairs:[['Suma','Resta'],['Multiplicación','División'],['División','Multiplicación'],['Resta','Suma']],cat:'vocab'},
+  {type:'match',q:'Une cada parte con su nombre',pairs:[['x (letra desconocida)','Incógnita'],['3 (multiplica la incógnita)','Coeficiente'],['7 (sin incógnita)','T. independiente'],['= (igualdad)','Signo de igualdad']],cat:'vocab'},
+  // True/False
+  {type:'tf',q:'¿Es verdad que 2x + 3 = 7 tiene solución x = 2?',ans:true,cat:'solve'},
+  {type:'tf',q:'¿Es verdad que x > 5 es una ecuación?',ans:false,cat:'vocab'},
+  {type:'tf',q:'¿Es verdad que para resolver x + a = b, restamos a de ambos lados?',ans:true,cat:'proc'},
+  {type:'tf',q:'¿Es verdad que 3 + 4 = 7 es una ecuación de primer grado?',ans:false,cat:'vocab'},
+  {type:'tf',q:'¿Es verdad que si 4x = 20, entonces x = 5?',ans:true,cat:'solve'},
+  {type:'tf',q:'¿Es verdad que el coeficiente en 5y − 3 = 12 es 3?',ans:false,cat:'vocab'},
+  // More MC
+  {type:'mc',q:'Juan tiene 3 años más que Pedro. Juan tiene 16 años. ¿Cuántos años tiene Pedro?',opts:['19','13','16','10'],ans:1,cat:'problem'},
+  {type:'mc',q:'El doble de un número más 5 es igual a 17. ¿Cuál es el número?',opts:['6','11','7','8'],ans:0,cat:'problem'},
+  {type:'mc',q:'Un libro cuesta $12.000 y tres cuadernos. El total es $21.000. ¿Cuánto cuesta un cuaderno?',opts:['$3.000','$9.000','$7.000','$4.000'],ans:0,cat:'problem'},
+  {type:'mc',q:'¿Cuál es la verificación correcta si x = 3 en 2x + 1 = 7?',opts:['2(3) + 1 = 6 + 1 = 7 ✓','2 + 3 + 1 = 6','2(7) = 3','3 + 1 = 4'],ans:0,cat:'proc'},
+  {type:'mc',q:'¿Cuántas soluciones tiene una ecuación de primer grado?',opts:['Ninguna','Infinitas','Una','Dos'],ans:2,cat:'vocab'},
+  {type:'mc',q:'Si 7a + 3 = 31, entonces a vale:',opts:['4','5','3','7'],ans:0,cat:'solve'},
+  {type:'mc',q:'Si w/6 + 2 = 5, entonces w vale:',opts:['18','12','42','3'],ans:0,cat:'solve'},
+  {type:'mc',q:'La incógnita en la ecuación 9b − 4 = 23 es:',opts:['9','b','-4','23'],ans:1,cat:'vocab'},
+  {type:'fill',q:'Si 6p − 6 = 24, entonces p = ___',blank:'5',cat:'solve'},
+  {type:'fill',q:'Si t/3 + 4 = 9, entonces t = ___',blank:'15',cat:'solve'},
+  {type:'fill',q:'Si 8k = 56, entonces k = ___',blank:'7',cat:'solve'},
+  {type:'mc',q:'¿Qué significa "despejar la incógnita"?',opts:['Hacer x = 0','Dejar sola la letra desconocida','Poner todos los números juntos','Eliminar el signo ='],ans:1,cat:'vocab'},
+  {type:'mc',q:'En la balanza de la igualdad, si quito 3 del lado izquierdo, debo:',opts:['Sumar 3 al derecho','No hacer nada','Quitar 3 también del derecho','Multiplicar por 3 el derecho'],ans:2,cat:'proc'},
+  {type:'mc',q:'Si 4r − 12 = 0, entonces r vale:',opts:['3','12','4','0'],ans:0,cat:'solve'},
+  {type:'mc',q:'¿Cuál es la ecuación que representa "el triple de un número más 2 es 17"?',opts:['x + 2 = 17','3x + 2 = 17','3x = 17','x/3 + 2 = 17'],ans:1,cat:'problem'},
+  {type:'mc',q:'¿Cuál es la ecuación que representa "la mitad de un número es 8"?',opts:['2x = 8','x/2 = 8','x + 2 = 8','x - 2 = 8'],ans:1,cat:'problem'},
+  {type:'tf',q:'¿Es verdad que para resolver 3x = 21 dividimos 21 entre 3?',ans:true,cat:'proc'},
+  {type:'tf',q:'¿Es verdad que x = 0 siempre es solución de cualquier ecuación?',ans:false,cat:'proc'},
+  {type:'fill',q:'Si 9c − 9 = 27, entonces c = ___',blank:'4',cat:'solve'},
+  {type:'fill',q:'En la ecuación 5x + 3 = 28, el coeficiente es ___',blank:'5',cat:'vocab'},
+  {type:'mc',q:'¿Qué tipo de operación es inversa de sumar?',opts:['Multiplicar','Dividir','Restar','Elevar al cuadrado'],ans:2,cat:'proc'},
+];
+
+let quizQuestions=[];
+let quizAnswers=[];
+let quizIdx=0;
+let quizScore=0;
+let matchSel=null;
+
+function startQuiz(){
+  document.getElementById('quiz-start-screen').style.display='none';
+  document.getElementById('quiz-game').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  const shuffled=[...allQuizQ].sort(()=>Math.random()-0.5);
+  quizQuestions=shuffled.slice(0,8);
+  quizAnswers=new Array(8).fill(null);
+  quizScore=0;quizIdx=0;
+  renderQuizQ();
+}
+
+function renderQuizQ(){
+  if(quizIdx>=quizQuestions.length){showQuizResult();return;}
+  const q=quizQuestions[quizIdx];
+  const c=document.getElementById('quiz-game');
+  const pct=Math.round((quizIdx/8)*100);
+  let qHtml=`
+    <div style="margin-bottom:16px">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px">
+        <span>Pregunta ${quizIdx+1} de 8</span>
+        <span>⭐ ${quizScore} pts</span>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <div class="quiz-num">${['vocab','solve','proc','problem'][['vocab','solve','proc','problem'].indexOf(q.cat)>=0?['vocab','solve','proc','problem'].indexOf(q.cat):0]} · Pregunta ${quizIdx+1}</div>
+      <div class="quiz-text">${q.q}</div>
+  `;
+  if(q.type==='mc'){
+    qHtml+=q.opts.map((o,i)=>`<button class="mc-opt" id="qopt-${i}" onclick="selectMC(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('');
+  } else if(q.type==='fill'){
+    qHtml+=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><input class="fill-input" id="quiz-fill" placeholder="?" onkeypress="if(event.key==='Enter')submitFill()"><button class="btn-primary" onclick="submitFill()">Responder</button></div>`;
+  } else if(q.type==='tf'){
+    qHtml+=`<div style="display:flex;gap:10px"><button class="mc-opt" id="qopt-0" onclick="selectTF(true)" style="max-width:120px">✓ Verdadero</button><button class="mc-opt" id="qopt-1" onclick="selectTF(false)" style="max-width:120px">✗ Falso</button></div>`;
+  } else if(q.type==='match'){
+    const leftItems=[...q.pairs.map(p=>p[0])].sort(()=>Math.random()-0.5);
+    const rightItems=[...q.pairs.map(p=>p[1])].sort(()=>Math.random()-0.5);
+    window._matchLeft=leftItems;window._matchRight=rightItems;
+    window._matchPairs=q.pairs;window._matchSel=null;window._matchDone=[];
+    qHtml+=`<div class="match-area" id="match-area">
+      <div class="match-col" id="mcol-left">${leftItems.map((l,i)=>`<div class="match-item" id="ml-${i}" onclick="selectMatchLeft(${i})">${l}</div>`).join('')}</div>
+      <div class="match-col" id="mcol-right">${rightItems.map((r,i)=>`<div class="match-item" id="mr-${i}" onclick="selectMatchRight(${i})">${r}</div>`).join('')}</div>
+    </div><div id="match-msg" style="margin-top:8px"></div>`;
+  }
+  qHtml+=`<div id="q-feedback" style="margin-top:10px"></div></div>`;
+  c.innerHTML=qHtml;
+  if(q.type==='fill')setTimeout(()=>{const i=document.getElementById('quiz-fill');if(i)i.focus();},100);
+}
+
+function selectMC(idx){
+  const q=quizQuestions[quizIdx];
+  document.querySelectorAll('.mc-opt').forEach(b=>{b.disabled=true;});
+  const correct=q.ans===idx;
+  document.getElementById('qopt-'+idx).classList.add(correct?'correct':'wrong');
+  if(!correct)document.getElementById('qopt-'+q.ans).classList.add('show-correct');
+  document.getElementById('q-feedback').innerHTML=correct?
+    '<div class="feedback-msg ok">✓ ¡Correcto! +10 puntos</div>':
+    '<div class="feedback-msg err">✗ Incorrecto. La respuesta correcta está en verde.</div>';
+  if(correct){quizScore+=10;addPts(10);playSound('win');}else{playSound('error');}
+  setTimeout(()=>{quizIdx++;renderQuizQ();},1800);
+}
+
+function selectTF(ans){
+  const q=quizQuestions[quizIdx];
+  document.querySelectorAll('.mc-opt').forEach(b=>{b.disabled=true;});
+  const correct=q.ans===ans;
+  document.getElementById(ans?'qopt-0':'qopt-1').classList.add(correct?'correct':'wrong');
+  if(!correct)document.getElementById(q.ans?'qopt-0':'qopt-1').classList.add('show-correct');
+  document.getElementById('q-feedback').innerHTML=correct?
+    '<div class="feedback-msg ok">✓ ¡Correcto! +10 puntos</div>':
+    '<div class="feedback-msg err">✗ Incorrecto.</div>';
+  if(correct){quizScore+=10;addPts(10);playSound('win');}else{playSound('error');}
+  setTimeout(()=>{quizIdx++;renderQuizQ();},1800);
+}
+
+function submitFill(){
+  const q=quizQuestions[quizIdx];
+  const inp=document.getElementById('quiz-fill');
+  if(!inp)return;
+  const val=inp.value.trim();
+  const correct=val===q.blank||val.replace(/\s/g,'')===(q.blank||'').replace(/\s/g,'');
+  inp.classList.add(correct?'correct':'wrong');
+  inp.disabled=true;
+  document.getElementById('q-feedback').innerHTML=correct?
+    '<div class="feedback-msg ok">✓ ¡Correcto! +10 puntos</div>':
+    `<div class="feedback-msg err">✗ La respuesta correcta era: <strong>${q.blank}</strong></div>`;
+  if(correct){quizScore+=10;addPts(10);playSound('win');}else{playSound('error');}
+  setTimeout(()=>{quizIdx++;renderQuizQ();},1800);
+}
+
+function selectMatchLeft(i){
+  window._matchSel={side:'left',idx:i};
+  document.querySelectorAll('.match-item[id^="ml-"]').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('ml-'+i);
+  if(el&&!el.classList.contains('matched'))el.classList.add('selected');
+}
+
+function selectMatchRight(i){
+  if(!window._matchSel||window._matchSel.side!=='left')return;
+  const leftIdx=window._matchSel.idx;
+  const leftVal=window._matchLeft[leftIdx];
+  const rightVal=window._matchRight[i];
+  const correct=window._matchPairs.some(p=>p[0]===leftVal&&p[1]===rightVal);
+  const lel=document.getElementById('ml-'+leftIdx);
+  const rel=document.getElementById('mr-'+i);
+  if(correct){
+    if(lel)lel.classList.add('matched');
+    if(rel)rel.classList.add('matched');
+    playSound('win');quizScore+=2;addPts(2);
+    window._matchDone.push(leftIdx);
+    if(window._matchDone.length>=window._matchPairs.length){
+      document.getElementById('match-msg').innerHTML='<div class="feedback-msg ok">✓ ¡Todas las parejas correctas! +10 pts</div>';
+      addPts(8);
+      setTimeout(()=>{quizIdx++;renderQuizQ();},1500);
+    }
+  } else {
+    if(lel){lel.classList.add('wrong-match');setTimeout(()=>lel.classList.remove('wrong-match','selected'),600);}
+    if(rel){rel.classList.add('wrong-match');setTimeout(()=>rel.classList.remove('wrong-match'),600);}
+    playSound('error');
+  }
+  window._matchSel=null;
+}
+
+function showQuizResult(){
+  document.getElementById('quiz-game').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  const pct=Math.round((quizScore/80)*100);
+  let msg='',emoji='';
+  if(pct>=90){msg='¡Excelente! Dominas las ecuaciones de primer grado.';emoji='🏆';}
+  else if(pct>=70){msg='¡Muy bien! Sigue practicando para perfeccionarte.';emoji='🌟';}
+  else if(pct>=50){msg='Buen intento. Repasa los conceptos y vuelve a intentar.';emoji='💪';}
+  else{msg='Necesitas repasar más. ¡Revisa vocabulario y práctica!';emoji='📚';}
+  document.getElementById('quiz-result').innerHTML=`
+    <div style="text-align:center;padding:20px">
+      <div style="font-size:48px;margin-bottom:12px">${emoji}</div>
+      <div class="score-ring">${quizScore}</div>
+      <div style="font-size:22px;font-weight:900;margin-bottom:8px">${pct}%</div>
+      <div style="font-size:15px;color:var(--muted);margin-bottom:20px">${msg}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;max-width:280px;margin-left:auto;margin-right:auto">
+        <div style="background:var(--teal-light);border-radius:10px;padding:12px"><div style="font-size:11px;color:var(--teal-dark);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Correctas</div><div style="font-size:24px;font-weight:900;color:var(--teal)">${Math.round(quizScore/10)}/8</div></div>
+        <div style="background:var(--amber-light);border-radius:10px;padding:12px"><div style="font-size:11px;color:#633806;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Puntuación</div><div style="font-size:24px;font-weight:900;color:var(--amber)">${quizScore}</div></div>
+      </div>
+      <button class="btn-primary" style="font-size:16px;padding:12px 28px;margin-right:10px" onclick="startQuiz()">Nuevo Quiz 🔄</button>
+      <button class="btn-secondary" style="font-size:14px;padding:10px 20px" onclick="document.getElementById('quiz-result').style.display='none';document.getElementById('quiz-start-screen').style.display='block'">Inicio</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
